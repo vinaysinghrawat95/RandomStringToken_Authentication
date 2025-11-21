@@ -16,7 +16,13 @@ public class UserService {
 
     public String saveUser(SignUpRequest signUpRequest) {
         Users user = new Users();
-        user.setEmailId(signUpRequest.getEmailId());
+        String emailRegex = "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$";
+        if(signUpRequest.getEmailId().matches(emailRegex)){
+            user.setEmailId(signUpRequest.getEmailId());
+        }else{
+            throw new RuntimeException("Please enter valid email");
+        }
+
         user.setPassword(signUpRequest.getPassword());
 
         //Generate random string
@@ -32,15 +38,15 @@ public class UserService {
 
     }
 
-    public UserResponse tokenAuthentication(String tokenId) {
+    public UserResponse tokenAuthentication(String token) {
         UserResponse response = new UserResponse();
-        Users user = repo.findByToken(tokenId);
+        Users user = repo.findByToken(token);
         if(user == null){
             System.out.println("User not found");
             throw new NullPointerException("User not found");
         }
         user.setActive(true);
-        user.setToken("null");
+        user.setToken(null);
         repo.save(user);
         response.setId(user.getId());
         response.setEmailId(user.getEmailId());
@@ -52,7 +58,8 @@ public class UserService {
 
     public String userLogin(LoginRequest loginRequest) {
         Users user = repo.findByEmailId(loginRequest.getEmailId());
-        if(user != null && user.getPassword().equals(loginRequest.getPassword())) {
+
+        if(user != null && user.getPassword().equals(loginRequest.getPassword()) && user.isActive()) {
             return "Login successfully";
         }
         return "Login failed";

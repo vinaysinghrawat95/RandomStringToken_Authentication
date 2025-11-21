@@ -5,6 +5,9 @@ import com.vinay.TokenValidation.dto.SignUpRequest;
 import com.vinay.TokenValidation.dto.UserResponse;
 import com.vinay.TokenValidation.service.UserService;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,19 +21,18 @@ public class UserController {
         return "Hello vinay!";
     }
 
-
     @PostMapping("/signUp")
-    public String saveUser(@RequestBody SignUpRequest signUpRequest){
-        return service.saveUser(signUpRequest);
+    public ResponseEntity<String> saveUser(@RequestBody SignUpRequest signUpRequest){
+        return new ResponseEntity<>(service.saveUser(signUpRequest), HttpStatus.CREATED);
     }
 
-    @GetMapping("/authenticate/{tokenId}")
-    public UserResponse tokenAuthentication(@PathVariable String tokenId){
-        return service.tokenAuthentication(tokenId);
+    @GetMapping("/authenticate/{token}")
+    public ResponseEntity<UserResponse> tokenAuthentication(@PathVariable String token){
+        return new ResponseEntity<>(service.tokenAuthentication(token), HttpStatus.ACCEPTED);
     }
 
     @PostMapping("/login")
-    public String userLogin(@RequestBody LoginRequest loginRequest){
-        return service.userLogin(loginRequest);
+    public ResponseEntity<String> userLogin(@RequestBody LoginRequest loginRequest){
+        return new ResponseEntity<>(service.userLogin(loginRequest), HttpStatus.OK);
     }
 }
